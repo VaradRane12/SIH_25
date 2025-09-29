@@ -91,28 +91,28 @@ Running the API
 3.  **First-Time Authentication**: The very first time you run this, the script will print a URL in your terminal. You must copy this URL, paste it into your browser, and complete the Google sign-in flow to grant permission. This will create a token.json file in your folder, so you won't have to do this again.
     
 
-API Usage
----------
+## API Usage
 
 Once the server is running, you can call the API from your browser or any API client.
 
-*   **Endpoint**: GET /analyze-emails/
-    
+* **Endpoint**: `GET /analyze-emails/`
 
 #### Example Request:
-
 Open your browser and navigate to the following URL to analyze emails from the specified sender.
+http://127.0.0.1:8000/analyze-emails/?sender_email=srawandale@gmail.com
 
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   http://127.0.0.1:8000/analyze-emails/?sender_email=srawandale@gmail.com   `
 
-You can also change the model by adding the model\_name parameter:
+You can also change the model by adding the `model_name` parameter:
+http://127.0.0.1:8000/analyze-emails/?sender_email=srawandale@gmail.com&model_name=llama2
 
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   http://127.0.0.1:8000/analyze-emails/?sender_email=srawandale@gmail.com&model_name=llama2   `
 
 #### Example Success Response:
-
 The API will return a JSON array containing the details of any events it found.
-
-JSON
-
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   [    {      "subject": "REMINDER: Webinar Link : Great Opportunity for the internship...",      "event_time": "27th September 2025 (Today) at 11.15 AM",      "event_location": "Online/Virtual"    }  ]   `
+```json
+[
+  {
+    "subject": "REMINDER: Webinar Link : Great Opportunity for the internship...",
+    "event_time": "27th September 2025 (Today) at 11.15 AM",
+    "event_location": "Online/Virtual"
+  }
+]
