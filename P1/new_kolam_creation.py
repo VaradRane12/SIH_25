@@ -262,7 +262,7 @@ showing how mathematical patterns create these beautiful traditional art forms.
 st.sidebar.header("Kolam Configuration")
 
 # Tab layout for different modes
-tab1, tab2, tab3, tab4 = st.tabs(["Custom Design", "Animation Studio", "Random Generation", "Design Principles"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs(["Custom Design", "Animation Studio", "Random Generation", "Step-by-Step Guide", "Design Principles"])
 
 with tab1:
     col1, col2 = st.columns([1, 2])
@@ -465,6 +465,203 @@ with tab3:
             plt.close(fig)
 
 with tab4:
+    st.subheader("📖 Step-by-Step Drawing Guide")
+    st.markdown("Learn how to draw the Kolam pattern with detailed step-by-step instructions and visual guides.")
+    
+    col1, col2 = st.columns([1, 2])
+    
+    with col1:
+        st.markdown("#### Guide Parameters")
+        
+        guide_n_dots = st.slider("Number of dots", 
+                                min_value=3, max_value=11, value=5, step=2,
+                                key="guide_dots",
+                                help="Start with fewer dots for easier learning")
+        
+        guide_style = st.selectbox("Guide Style", 
+                                  options=['kambi', 'pulli'],
+                                  format_func=lambda x: 'Kambi (Loop)' if x == 'kambi' else 'Pulli (Dotted)',
+                                  key="guide_style")
+        
+        if guide_style == 'pulli':
+            guide_complexity = st.selectbox("Guide Complexity",
+                                           options=['simple', 'medium', 'complex'],
+                                           key="guide_complexity")
+        else:
+            guide_complexity = 'medium'
+        
+        show_numbered_steps = st.checkbox("Show numbered steps", value=True)
+        show_grid_lines = st.checkbox("Show construction grid", value=True)
+        
+        generate_guide_btn = st.button("Generate Step-by-Step Guide", type="primary", use_container_width=True)
+    
+    with col2:
+        if generate_guide_btn:
+            with st.spinner("Creating step-by-step guide..."):
+                generator = KolamGenerator(guide_n_dots)
+                
+                # Generate the pattern
+                if guide_style == 'kambi':
+                    dots, curves = generator.generate_kambi_kolam()
+                else:
+                    dots, curves = generator.generate_pulli_kolam(guide_complexity)
+                
+                # Step 1: Show just the dot grid
+                st.markdown("### Step 1: Create the Dot Grid")
+                st.markdown(f"""
+                **Instructions:**
+                1. Draw {guide_n_dots} dots in the center row
+                2. Create a diamond pattern with dots decreasing by one on each side
+                3. Ensure equal spacing between all dots
+                """)
+                
+                fig1, ax1 = plt.subplots(figsize=(6, 6), facecolor='white')
+                ax1.scatter(dots[:, 0], dots[:, 1], color='red', s=100, zorder=5)
+                
+                # Add grid lines if requested
+                if show_grid_lines:
+                    for i, dot in enumerate(dots):
+                        circle = Circle(dot, 0.4, fill=False, color='lightgray', linestyle='--', linewidth=0.5)
+                        ax1.add_patch(circle)
+                
+                # Number the dots if requested
+                if show_numbered_steps:
+                    for i, dot in enumerate(dots):
+                        ax1.annotate(str(i+1), dot, fontsize=8, ha='center', va='center',
+                                   bbox=dict(boxstyle='circle', facecolor='white', edgecolor='red'))
+                
+                ax1.set_aspect('equal')
+                ax1.axis('off')
+                margin = 1
+                ax1.set_xlim(dots[:, 0].min() - margin, dots[:, 0].max() + margin)
+                ax1.set_ylim(dots[:, 1].min() - margin, dots[:, 1].max() + margin)
+                plt.tight_layout()
+                st.pyplot(fig1)
+                plt.close(fig1)
+                
+                # Step 2-N: Show progressive curve drawing
+                st.markdown("---")
+                
+                # Group curves into logical steps
+                curves_per_step = max(1, len(curves) // 4) if len(curves) > 0 else 1
+                
+                for step_num in range(min(4, (len(curves) + curves_per_step - 1) // curves_per_step)):
+                    start_idx = step_num * curves_per_step
+                    end_idx = min((step_num + 1) * curves_per_step, len(curves))
+                    
+                    st.markdown(f"### Step {step_num + 2}: Draw Curves {start_idx + 1} to {end_idx}")
+                    
+                    # Instructions based on style
+                    if guide_style == 'kambi':
+                        st.markdown(f"""
+                        **Instructions:**
+                        1. Start from a dot and create a smooth loop around adjacent dots
+                        2. Ensure the curve doesn't cross other curves
+                        3. Maintain consistent curve tension for symmetry
+                        4. Connect back to create continuous loops
+                        """)
+                    else:
+                        st.markdown(f"""
+                        **Instructions:**
+                        1. Create patterns around each dot as shown
+                        2. Keep loops or figures centered on dots
+                        3. Maintain equal spacing and size
+                        4. Follow the symmetry of the dot grid
+                        """)
+                    
+                    fig_step, ax_step = plt.subplots(figsize=(6, 6), facecolor='white')
+                    
+                    # Draw all previous curves in gray
+                    for i in range(start_idx):
+                        if len(curves[i]) > 0:
+                            ax_step.plot(curves[i][:, 0], curves[i][:, 1], 
+                                       color='lightgray', linewidth=1.5, alpha=0.5)
+                    
+                    # Draw current step curves in black
+                    for i in range(start_idx, end_idx):
+                        if len(curves[i]) > 0:
+                            ax_step.plot(curves[i][:, 0], curves[i][:, 1], 
+                                       color='black', linewidth=2.5)
+                            
+                            # Highlight start and end points
+                            if show_numbered_steps:
+                                start_point = curves[i][0]
+                                ax_step.plot(start_point[0], start_point[1], 'go', markersize=8, label='Start' if i == start_idx else '')
+                    
+                    # Draw remaining curves in very light gray
+                    for i in range(end_idx, len(curves)):
+                        if len(curves[i]) > 0:
+                            ax_step.plot(curves[i][:, 0], curves[i][:, 1], 
+                                       color='lightgray', linewidth=0.5, alpha=0.3, linestyle=':')
+                    
+                    # Always show dots
+                    ax_step.scatter(dots[:, 0], dots[:, 1], color='red', s=50, zorder=5, alpha=0.6)
+                    
+                    ax_step.set_aspect('equal')
+                    ax_step.axis('off')
+                    ax_step.set_xlim(dots[:, 0].min() - margin, dots[:, 0].max() + margin)
+                    ax_step.set_ylim(dots[:, 1].min() - margin, dots[:, 1].max() + margin)
+                    
+                    if show_numbered_steps and step_num == 0:
+                        ax_step.legend(loc='upper right')
+                    
+                    plt.tight_layout()
+                    st.pyplot(fig_step)
+                    plt.close(fig_step)
+                
+                # Final step: Complete pattern
+                st.markdown("---")
+                st.markdown(f"### Final Step: Complete Pattern")
+                st.markdown("""
+                **Final touches:**
+                1. Review all curves for consistency
+                2. Ensure symmetry across the pattern
+                3. Check that all loops are closed
+                4. Optional: Fill with colors or decorative elements
+                """)
+                
+                fig_final, ax_final = plt.subplots(figsize=(6, 6), facecolor='white')
+                
+                for curve in curves:
+                    if len(curve) > 0:
+                        ax_final.plot(curve[:, 0], curve[:, 1], color='black', linewidth=2.5)
+                
+                ax_final.scatter(dots[:, 0], dots[:, 1], color='red', s=50, zorder=5, alpha=0.6)
+                
+                ax_final.set_aspect('equal')
+                ax_final.axis('off')
+                ax_final.set_xlim(dots[:, 0].min() - margin, dots[:, 0].max() + margin)
+                ax_final.set_ylim(dots[:, 1].min() - margin, dots[:, 1].max() + margin)
+                plt.tight_layout()
+                st.pyplot(fig_final)
+                plt.close(fig_final)
+                
+                # Download button for the guide
+                st.success("✅ Guide generated successfully! Practice each step before moving to the next.")
+                
+                # Tips section
+                with st.expander("💡 Drawing Tips"):
+                    st.markdown("""
+                    **Beginner Tips:**
+                    - Start with fewer dots (3-5) to learn the basic patterns
+                    - Use a pencil first, then trace with chalk or rangoli powder
+                    - Practice drawing smooth curves without lifting your hand
+                    - Maintain consistent spacing between dots
+                    
+                    **Advanced Techniques:**
+                    - Try creating continuous single-line patterns (Kambi style)
+                    - Experiment with different curve tensions
+                    - Combine multiple pattern types
+                    - Add decorative elements around the basic structure
+                    
+                    **Traditional Practice:**
+                    - Kolams are traditionally drawn fresh each morning
+                    - Use rice flour or rangoli powder on the ground
+                    - Start from the center and work outward
+                    - The pattern should be completed in one continuous line when possible
+                    """)
+
+with tab5:
     st.subheader("Mathematical Design Principles")
     
     col1, col2 = st.columns(2)
@@ -525,11 +722,3 @@ with tab4:
     This demonstrates how traditional art forms encode sophisticated mathematical principles that can be 
     computationally modeled and recreated.
     """)
-
-# Footer
-st.markdown("---")
-st.markdown("""
-<div style='text-align: center'>
-    <small>Kolam Generator - Exploring the Mathematics of Traditional Indian Art</small>
-</div>
-""", unsafe_allow_html=True)
